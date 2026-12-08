@@ -209,6 +209,18 @@
   .pop-kepala b { display: block; font-size: 14.5px; color: var(--navy); }
   .pop-kepala small { display: block; font-size: 12.5px; color: var(--redup); }
   .pop-kepala p { margin: 6px 0 0; font-size: 12.5px; color: var(--redup); line-height: 1.45; }
+  .patokan { margin: 4px 4px 6px; padding: 9px 11px; border-radius: 10px; background: var(--emas-muda); border: 1px solid #F2D49B; }
+  .patokan b { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: #8A5500; letter-spacing: .01em; }
+  .patokan p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.45; color: #5C3D00; }
+  .rubrik section.lebar { grid-column: 1 / -1; }
+  .patokan-tabel { margin-top: 10px; border-top: 1px solid var(--garis); padding-top: 8px; }
+  .patokan-tabel h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--navy); }
+  .patokan-tabel dl { margin: 0; display: grid; grid-template-columns: 170px 1fr; font-size: 12.5px; line-height: 1.45; }
+  .patokan-tabel dt, .patokan-tabel dd { margin: 0; padding: 5px 8px; border-top: 1px solid #EDF0F5; }
+  .patokan-tabel dt { font-weight: 700; color: var(--tinta); }
+  .patokan-tabel dd { color: #3A4060; }
+  .patokan-tabel .ini { background: var(--emas-muda); }
+  @media (max-width: 899px) { .patokan-tabel dl { grid-template-columns: 1fr; } .patokan-tabel dd { border-top: 0; padding-top: 0; } }
   .opsi { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none; border-radius: 10px; padding: 8px 10px; }
   .opsi:hover, .opsi:focus-visible { background: var(--latar); outline: none; }
   .opsi[aria-selected="true"] { background: var(--emas-muda); }
@@ -680,7 +692,7 @@
     var v = (nilaiDari(x))[k.kode], pop = $('pop'), lembar = KECIL.matches;
     tutupPop(true);
     st.pop = { btn: btn, x: x, k: k };
-    pop.innerHTML = (lembar ? '<div class="pop-kepala"><b>' + esc(k.nama) + ' · ' + k.bobot + '%</b><small>' + esc(x.nama) + '</small>' + (k.definisi ? '<p>' + esc(k.definisi) + '</p>' : '') + '</div>' : '') +
+    pop.innerHTML = (lembar ? '<div class="pop-kepala"><b>' + esc(k.nama) + ' · ' + k.bobot + '%</b><small>' + esc(x.nama) + '</small>' + (k.definisi ? '<p>' + esc(k.definisi) + '</p>' : '') + '</div>' : '') + kotakPatokan(x, k) +
       [1, 2, 3, 4].map(function (n) {
         return '<button type="button" class="opsi" role="option" data-v="' + n + '" aria-selected="' + (v === n) + '"><i class="v' + n + '">' + n + '</i><span><b>' + esc(d.skala[n - 1]) + '</b>' +
           (k.arti[n - 1] ? '<small>' + esc(k.arti[n - 1]) + '</small>' : '') + '</span></button>';
@@ -756,12 +768,31 @@
   window.addEventListener('resize', function () { tutupPop(true); });
 
   /* ---------- panduan arti nilai ---------- */
+  /* ---------- patokan dampak per direktorat ---------- */
+  function adaPatokan(k) { return /dampak/i.test(k.nama) || k.kode === 'DMP'; }
+  function kotakPatokan(x, k) {
+    if (!adaPatokan(k) || !x.patokan || !x.patokan.teks) return '';
+    return '<div class="patokan"><b>' + IKON_TARGET + 'Patokan dampak · ' + esc(x.patokan.direktorat) + '</b><p>' + esc(x.patokan.teks) + '</p></div>';
+  }
+  var IKON_TARGET = '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+  function tabelPatokan() {
+    var l = st.d.patokan || [];
+    if (!l.length) return '';
+    var dipakai = {};
+    st.d.daftar.forEach(function (x) { if (x.patokan) dipakai[x.patokan.direktorat] = true; });
+    return '<div class="patokan-tabel"><h4>Gambaran dampak Best GM per direktorat</h4><dl>' + l.map(function (p) {
+      var c = dipakai[p.direktorat] ? ' class="ini"' : '';
+      return '<dt' + c + '>' + esc(p.direktorat) + '</dt><dd' + c + '>' + esc(p.teks) + '</dd>';
+    }).join('') + '</dl></div>';
+  }
+
   function bukaPanduan() {
     var d = st.d, m = $('modal');
     m.innerHTML = '<div class="modal-isi"><div class="modal-kepala"><h2 id="modal-judul">Arti nilai</h2><button class="tutup-x" type="button" data-aksi="tutup-modal" aria-label="Tutup">✕</button></div>' +
       '<div class="rubrik">' + d.kriteria.map(function (k) {
-        return '<section><h3>' + esc(k.nama) + '<span>' + k.bobot + '%</span></h3>' + (k.definisi ? '<p>' + esc(k.definisi) + '</p>' : '') + '<ol>' +
-          [1, 2, 3, 4].map(function (n) { return '<li><i class="v' + n + '">' + n + '</i><span><b>' + esc(d.skala[n - 1]) + '.</b> ' + esc(k.arti[n - 1] || '') + '</span></li>'; }).join('') + '</ol></section>';
+        var tb = adaPatokan(k) ? tabelPatokan() : '';
+        return '<section' + (tb ? ' class="lebar"' : '') + '><h3>' + esc(k.nama) + '<span>' + k.bobot + '%</span></h3>' + (k.definisi ? '<p>' + esc(k.definisi) + '</p>' : '') + '<ol>' +
+          [1, 2, 3, 4].map(function (n) { return '<li><i class="v' + n + '">' + n + '</i><span><b>' + esc(d.skala[n - 1]) + '.</b> ' + esc(k.arti[n - 1] || '') + '</span></li>'; }).join('') + '</ol>' + tb + '</section>';
       }).join('') + '</div><p class="modal-catatan">Hasil Akhir = rata-rata tertimbang keempat aspek sesuai bobotnya.</p></div>';
     m.hidden = false;
     m.querySelector('.tutup-x').focus();
