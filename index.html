@@ -42,8 +42,9 @@
     background: repeating-linear-gradient(90deg, rgba(227,151,23,0) 0 46px, rgba(227,151,23,.05) 46px 47px);
     -webkit-mask-image: linear-gradient(180deg, transparent, #000 50%, transparent); mask-image: linear-gradient(180deg, transparent, #000 50%, transparent); }
   .bilah { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1160px; margin: 0 auto; min-height: 34px; }
-  .merek { display: flex; align-items: center; gap: 9px; color: rgba(255,255,255,.86); font-size: 13px; font-weight: 600; }
-  .merek img { width: 16px; height: 26px; display: block; }
+  .merek { display: flex; align-items: center; flex: none; background: #fff; border-radius: 10px; padding: 5px 10px 5px 6px;
+    box-shadow: 0 6px 18px -8px rgba(0,0,0,.45), inset 0 -2px 0 rgba(227,151,23,.85); }
+  .merek img { display: block; height: 38px; width: auto; }
   .akun { display: flex; align-items: center; gap: 12px; text-align: right; min-width: 0; }
   .akun span { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
   .akun b { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -278,7 +279,8 @@
   /* ---------- layar kecil: tabel jadi kartu ---------- */
   @media (max-width: 899px) {
     .panggung { padding: 10px 14px 52px; }
-    .merek span { display: none; }
+    .merek { padding: 4px 8px 4px 5px; border-radius: 8px; }
+    .merek img { height: 30px; }
     .lockup { gap: 10px; }
     .trofi { width: 104px; }
     h1.judul { font-size: clamp(24px, 6.4vw, 34px); }
@@ -313,6 +315,8 @@
   }
   /* laptop dengan layar pendek: semua tetap muat satu layar */
   @media (min-width: 900px) and (max-height: 720px) {
+    .merek { padding: 3px 8px 3px 5px; border-radius: 8px; }
+    .merek img { height: 28px; }
     .panggung { padding: 2px 20px 42px; }
     .trofi { width: 84px; margin: -8px 0 -12px; }
     h1.judul { font-size: 30px; }
@@ -347,7 +351,7 @@
 <body>
 <header class="panggung">
   <div class="bilah">
-    <div class="merek"><img src="assets/paramount-mark.svg" alt=""><span>Paramount Enterprise International</span></div>
+    <div class="merek"><img src="assets/paramount-logo.png" width="476" height="132" alt="Paramount Enterprise · Enriching Lives"></div>
     <div class="akun" id="akun" hidden><span><b id="nama-penilai"></b><small id="jabatan"></small></span><button class="keluar" id="keluar" type="button">Keluar</button></div>
   </div>
   <div class="lockup">
